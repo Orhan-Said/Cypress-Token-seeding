@@ -13,7 +13,7 @@
     "url": "git+https://github.com/Orhan-Said/Cypress-Token-seeding.git"
   },
   "engines": {
-    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "build": "vite build --config demo-app/web/vite.config.mts --logLevel warn",
