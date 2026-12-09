@@ -1,0 +1,16 @@
+{"meta":{"label":"delay300","runs":5,"loginDelayMs":300,"machine":"Apple M3 Max, 64 GB, Darwin 27.2.0","node":"v24.18.0","cypress":["Cypress package version: 16.5.1","Cypress binary version: 16.5.1","Electron version: 43.8.4","Bundled Node version: 24.22.1"],"startedAt":"2026-12-09T03:15:29.818Z"}}
+{"label":"delay300","spec":"ui-login","run":1,"wallMs":7572,"passed":5,"failed":0,"specDurationMs":3584,"testMs":[853,694,679,671,676]}
+{"label":"delay300","spec":"legacy-seed","run":1,"wallMs":6455,"passed":5,"failed":0,"specDurationMs":1939,"testMs":[473,367,360,364,366]}
+{"label":"delay300","spec":"session-seed","run":1,"wallMs":5186,"passed":5,"failed":0,"specDurationMs":849,"testMs":[510,86,78,83,82]}
+{"label":"delay300","spec":"ui-login","run":2,"wallMs":8445,"passed":5,"failed":0,"specDurationMs":3568,"testMs":[816,681,672,701,688]}
+{"label":"delay300","spec":"legacy-seed","run":2,"wallMs":6094,"passed":5,"failed":0,"specDurationMs":1891,"testMs":[441,365,357,359,357]}
+{"label":"delay300","spec":"session-seed","run":2,"wallMs":4700,"passed":5,"failed":0,"specDurationMs":859,"testMs":[485,75,69,75,147]}
+{"label":"delay300","spec":"ui-login","run":3,"wallMs":7531,"passed":5,"failed":0,"specDurationMs":3508,"testMs":[793,679,674,667,683]}
+{"label":"delay300","spec":"legacy-seed","run":3,"wallMs":6587,"passed":5,"failed":0,"specDurationMs":1906,"testMs":[454,367,360,360,357]}
+{"label":"delay300","spec":"session-seed","run":3,"wallMs":5372,"passed":5,"failed":0,"specDurationMs":763,"testMs":[473,72,68,71,71]}
+{"label":"delay300","spec":"ui-login","run":4,"wallMs":7625,"passed":5,"failed":0,"specDurationMs":3552,"testMs":[814,695,675,667,690]}
+{"label":"delay300","spec":"legacy-seed","run":4,"wallMs":6269,"passed":5,"failed":0,"specDurationMs":1929,"testMs":[469,368,359,359,363]}
+{"label":"delay300","spec":"session-seed","run":4,"wallMs":5232,"passed":5,"failed":0,"specDurationMs":829,"testMs":[504,80,83,74,77]}
+{"label":"delay300","spec":"ui-login","run":5,"wallMs":11080,"passed":5,"failed":0,"specDurationMs":3606,"testMs":[815,724,674,679,706]}
+{"label":"delay300","spec":"legacy-seed","run":5,"wallMs":9168,"passed":5,"failed":0,"specDurationMs":1987,"testMs":[492,386,375,362,361]}
+{"label":"delay300","spec":"session-seed","run":5,"wallMs":5656,"passed":5,"failed":0,"specDurationMs":792,"testMs":[483,72,73,78,77]}

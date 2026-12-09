@@ -1,3 +1,9 @@
+// @ts-nocheck
+// The helper as it was at commit 5f92e75 (cypress/Helpers/auth.ts), kept only
+// so bench/run.js can time it against cy.seedToken. Do not use it in new specs.
+// Changes: these comment lines, and the login URL, "/login" -> "/api/login",
+// because the demo app now serves its sign-in page at /login and its API
+// under /api.
 /**
  *
  * @param email account email address
@@ -32,7 +38,7 @@ function getLocalStorageToken(
 ): void {
   cy.request({
     method: "POST",
-    url: Cypress.config().baseUrl + "/login",
+    url: Cypress.config().baseUrl + "/api/login",
     body: loginBody(email, password),
   })
     .its("body")
