@@ -45,10 +45,14 @@ export function seedToken(user?: TestUser, options: SeedTokenOptions = {}): void
   cy.session(
     ["seedToken", user.email],
     () => {
+      // failOnStatusCode: false, because a refused login (often a 401) would
+      // otherwise fail with a Cypress error that prints the request body,
+      // password included. toStoredToken throws a message without it.
       cy.request<LoginResponse>({
         method: "POST",
         url: authConfig.loginPath,
         body: authConfig.loginBody(user),
+        failOnStatusCode: false,
       })
         .its("body")
         .then((body) => {

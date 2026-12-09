@@ -6,9 +6,13 @@ export interface TestUser {
   password: string;
 }
 
-/** What the demo app's POST /login answers. Change it to match your API. */
+/**
+ * What the demo app's POST /api/login answers, 200 on success and 401 with the
+ * same shape on failure. Change it to match your API.
+ */
 export interface LoginResponse {
   IsSuccessful: boolean;
+  Message?: string;
   Data: {
     IsLoginSuccessful: boolean;
     Token: string | null;
@@ -26,7 +30,7 @@ export interface StoredToken {
 
 export const authConfig = {
   /** Login endpoint, relative to baseUrl. */
-  loginPath: "/login",
+  loginPath: "/api/login",
   /** Endpoint that answers 200 for a good token and anything else for a bad one. */
   validatePath: "/api/me",
   /** localStorage keys the app reads. */

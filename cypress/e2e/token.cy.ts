@@ -28,6 +28,13 @@ describe("token helpers", () => {
     );
   });
 
+  it("refuses a response that is not a login response at all", () => {
+    const message = "Login failed for a@example.test: the API did not report a successful login.";
+    expect(() => toStoredToken("a@example.test", null)).to.throw(message);
+    expect(() => toStoredToken("a@example.test", {} as LoginResponse)).to.throw(message);
+    expect(() => toStoredToken("a@example.test", "<html>error</html>" as unknown as LoginResponse)).to.throw(message);
+  });
+
   it("reads back what it wrote and rejects broken values", () => {
     const text = toStoredToken("a@example.test", ok);
     expect(readStoredToken(text)?.Token).to.eq('ab"c');

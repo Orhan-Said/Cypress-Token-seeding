@@ -5,9 +5,11 @@ import type { LoginResponse, StoredToken } from "./config";
  * Turns a login response into the text the app keeps in localStorage.
  * Throws if the API did not report a successful login.
  */
-export function toStoredToken(email: string, response: LoginResponse): string {
-  const { Token, TokenExpiration, IsLoginSuccessful } = response.Data;
-  if (!response.IsSuccessful || !IsLoginSuccessful || !Token || !TokenExpiration) {
+export function toStoredToken(email: string, response: LoginResponse | null | undefined): string {
+  // The response may not have the expected shape at all (an error page, an
+  // empty body), so every field is read defensively.
+  const { Token, TokenExpiration, IsLoginSuccessful }: Partial<LoginResponse["Data"]> = response?.Data ?? {};
+  if (!response?.IsSuccessful || !IsLoginSuccessful || !Token || !TokenExpiration) {
     throw new Error(`Login failed for ${email}: the API did not report a successful login.`);
   }
   const stored: StoredToken = {
