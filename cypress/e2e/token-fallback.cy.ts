@@ -1,4 +1,4 @@
-import { demoStats, expireServerTokens } from "../support/demo";
+import { byTestId, demoStats, expireServerTokens } from "../support/demo";
 import { getTestUser } from "../support/auth/seedToken";
 
 describe("expired or rejected token", () => {
@@ -6,14 +6,14 @@ describe("expired or rejected token", () => {
     cy.wrap(Cypress.session.clearAllSavedSessions());
   });
 
-  it("logs in again when the server no longer accepts the cached token", () => {
+  it("logs in again, once, when the server no longer accepts the cached token", () => {
     getTestUser().then((user) => {
       cy.seedToken(user); // first login, session cached
-      expireServerTokens(); // the cached token is now rejected by /api/me
+      expireServerTokens(); // the cached token is now refused by /api/me
       demoStats().then((before) => {
-        cy.seedToken(user, { visit: "/account/settings" });
-        cy.location("pathname").should("eq", "/account/settings");
-        cy.get("#who").should("have.text", user.email);
+        cy.seedToken(user, { visit: "/settings" });
+        cy.location("pathname").should("eq", "/settings");
+        byTestId("account-email").should("have.value", user.email);
         demoStats().then((after) => {
           expect(after.logins - before.logins, "fresh logins").to.eq(1);
         });
@@ -25,8 +25,8 @@ describe("expired or rejected token", () => {
     getTestUser().then((user) => {
       cy.seedToken(user);
       demoStats().then((before) => {
-        cy.seedToken(user, { visit: "/account/settings" });
-        cy.get("#who").should("have.text", user.email);
+        cy.seedToken(user, { visit: "/settings" });
+        byTestId("account-email").should("have.value", user.email);
         demoStats().then((after) => {
           expect(after.logins - before.logins, "fresh logins").to.eq(0);
         });
