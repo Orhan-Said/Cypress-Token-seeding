@@ -1,113 +1,82 @@
-// A small demo app for the test suite. No dependencies.
-//
-//   GET  /login             login form
-//   POST /login             { UserName, Password } -> { IsSuccessful, Data: { IsLoginSuccessful, Token, TokenExpiration } }
-//   GET  /account/settings  protected page, needs a token in localStorage
-//   GET  /api/me            200 { email } for a valid bearer token, 401 otherwise
+// The demo app: a small project tracker ("Mosswork") with a JSON API, served
+// from one port. The React app in demo-app/web is built into demo-app/dist by
+// `npm run build`; this server serves it and the API side by side.
 //
 // Settings (environment):
-//   DEMO_USER_EMAIL, DEMO_USER_PASSWORD  the one account that can log in (both required)
+//   DEMO_USER_EMAIL, DEMO_USER_PASSWORD  the one account that can sign in (both required)
 //   PORT                                 default 4300
-//   LOGIN_DELAY_MS                       fixed delay added to POST /login, default 0
-//   TOKEN_TTL_MS                         token lifetime, default one hour
-//   DEMO_TEST_CONTROLS=1                 enables the /__test routes below
+//   TOKEN_TTL_MS                         session token lifetime, default one hour
+//   DEMO_TEST_CONTROLS=1                 turns on the test-only settings and routes below
 //
-// Test routes, only when DEMO_TEST_CONTROLS=1:
-//   GET  /__test/stats           { logins, activeTokens }
-//   POST /__test/expire-tokens   makes every issued token invalid
+// Test-only, ignored unless DEMO_TEST_CONTROLS=1:
+//   LOGIN_DELAY_MS                       fixed delay added to POST /api/login, default 0
+//   GET  /__test/stats                   { logins, unauthorized }
+//   POST /__test/expire-tokens           new signing secret: every token issued so far is refused
+//
+// See demo-app/server/api.js for the API routes.
 const http = require("http");
-const crypto = require("crypto");
-const fs = require("fs");
 const path = require("path");
+const jwt = require("./server/jwt");
+const { createApi } = require("./server/api");
+const { createStatic } = require("./server/static");
 
 function readSettings(env) {
   const email = env.DEMO_USER_EMAIL;
   const password = env.DEMO_USER_PASSWORD;
   if (!email || !password) {
-    throw new Error(
-      "Set DEMO_USER_EMAIL and DEMO_USER_PASSWORD. The demo app has no built-in account."
-    );
+    throw new Error("Set DEMO_USER_EMAIL and DEMO_USER_PASSWORD. The demo app has no built-in account.");
   }
+  const testControls = env.DEMO_TEST_CONTROLS === "1";
   return {
     email,
     password,
     port: Number(env.PORT || 4300),
-    loginDelayMs: Number(env.LOGIN_DELAY_MS || 0),
     tokenTtlMs: Number(env.TOKEN_TTL_MS || 60 * 60 * 1000),
-    testControls: env.DEMO_TEST_CONTROLS === "1",
+    testControls,
+    loginDelayMs: testControls ? Number(env.LOGIN_DELAY_MS || 0) : 0,
+    distDir: env.DEMO_DIST_DIR || path.join(__dirname, "dist"),
   };
 }
 
-function safeEqual(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
+const SECURITY_HEADERS = {
+  "content-security-policy":
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+    "object-src 'none'; base-uri 'none'; form-action 'self'",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+};
 
 function createDemoServer(settings) {
-  const tokens = new Map(); // token -> expiry time in ms
-  let logins = 0;
-  const page = (name) => fs.readFileSync(path.join(__dirname, "pages", name), "utf8");
+  // A random secret per process: restarting the server signs everyone out.
+  const state = { secret: jwt.newSecret(), logins: 0, unauthorized: 0 };
+  const api = createApi(settings, state);
+  const serveApp = createStatic(settings.distDir);
 
-  const send = (res, status, type, body) => {
-    res.writeHead(status, { "content-type": type });
-    res.end(body);
-  };
-  const sendJson = (res, status, value) =>
-    send(res, status, "application/json", JSON.stringify(value));
-
-  const handleLogin = (req, res) => {
-    let raw = "";
-    req.on("data", (chunk) => (raw += chunk));
-    req.on("end", () => {
-      setTimeout(() => {
-        let body = {};
-        try {
-          body = JSON.parse(raw);
-        } catch (error) {}
-        const ok =
-          safeEqual(body.UserName ?? "", settings.email) &&
-          safeEqual(body.Password ?? "", settings.password);
-        let token = null;
-        let expiration = null;
-        if (ok) {
-          logins += 1;
-          token = crypto.randomUUID();
-          const expiresAt = Date.now() + settings.tokenTtlMs;
-          tokens.set(token, expiresAt);
-          expiration = new Date(expiresAt).toISOString();
-        }
-        sendJson(res, 200, {
-          IsSuccessful: ok,
-          Data: { IsLoginSuccessful: ok, Token: token, TokenExpiration: expiration },
-        });
-      }, settings.loginDelayMs);
-    });
+  const sendJson = (res, status, value) => {
+    res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    res.end(JSON.stringify(value));
   };
 
-  const handleMe = (req, res) => {
-    const token = (req.headers.authorization || "").replace(/^Bearer /, "");
-    const expiresAt = tokens.get(token);
-    if (!expiresAt || expiresAt <= Date.now()) {
-      return sendJson(res, 401, { error: "invalid or expired token" });
+  const testRoute = (req, res, pathname) => {
+    if (req.method === "GET" && pathname === "/__test/stats") {
+      return sendJson(res, 200, { logins: state.logins, unauthorized: state.unauthorized });
     }
-    sendJson(res, 200, { email: settings.email });
-  };
-
-  return http.createServer((req, res) => {
-    const url = req.url.split("?")[0];
-    if (req.method === "POST" && url === "/login") return handleLogin(req, res);
-    if (req.method === "GET" && url === "/login") return send(res, 200, "text/html", page("login.html"));
-    if (req.method === "GET" && url === "/account/settings") return send(res, 200, "text/html", page("settings.html"));
-    if (req.method === "GET" && url === "/api/me") return handleMe(req, res);
-    if (settings.testControls && req.method === "GET" && url === "/__test/stats") {
-      return sendJson(res, 200, { logins, activeTokens: tokens.size });
-    }
-    if (settings.testControls && req.method === "POST" && url === "/__test/expire-tokens") {
-      tokens.clear();
+    if (req.method === "POST" && pathname === "/__test/expire-tokens") {
+      state.secret = jwt.newSecret();
       return sendJson(res, 200, { ok: true });
     }
-    send(res, 404, "text/plain", "not found");
+    sendJson(res, 404, { error: "not found" });
+  };
+
+  return http.createServer(async (req, res) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+    const { pathname } = new URL(req.url, "http://localhost");
+    if (await api(req, res, pathname)) return;
+    if (pathname.startsWith("/__test/")) {
+      if (settings.testControls) return testRoute(req, res, pathname);
+      return sendJson(res, 404, { error: "not found" });
+    }
+    serveApp(req, res, pathname);
   });
 }
 
@@ -116,6 +85,7 @@ module.exports = { createDemoServer, readSettings };
 if (require.main === module) {
   const settings = readSettings(process.env);
   createDemoServer(settings).listen(settings.port, "127.0.0.1", () => {
-    console.log(`demo app on http://127.0.0.1:${settings.port} (login delay ${settings.loginDelayMs} ms)`);
+    const extras = settings.testControls ? `, test controls on, login delay ${settings.loginDelayMs} ms` : "";
+    console.log(`demo app on http://127.0.0.1:${settings.port}${extras}`);
   });
 }
