@@ -1,4 +1,4 @@
-// Times three ways of starting a test on the settings page, signed in.
+// Times three ways of starting a test on the settings page (/settings), signed in.
 //
 //   node bench/run.js <label> <runs> <loginDelayMs>
 //   node bench/run.js delay0 5 0
