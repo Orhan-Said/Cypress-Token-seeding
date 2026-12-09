@@ -15,6 +15,14 @@
   "engines": {
     "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
   },
+  "scripts": {
+    "demo": "node demo-app/server.js",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "typecheck": "tsc -p .",
+    "test": "node scripts/test-users.js start-server-and-test demo http-get://127.0.0.1:4300/login cy:run",
+    "bench": "node bench/run.js"
+  },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "cypress": "^16.5.1",

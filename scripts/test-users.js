@@ -6,6 +6,9 @@
 //
 // Cypress reads values that start with CYPRESS_ as its env, so the same
 // account is also exposed as CYPRESS_USER_EMAIL and CYPRESS_USER_PASSWORD.
+//
+// It also turns on the demo app's /__test routes (DEMO_TEST_CONTROLS=1) unless
+// you set that variable yourself, because the specs use them.
 const crypto = require("crypto");
 
 function withTestUsers(env = process.env) {
@@ -15,6 +18,7 @@ function withTestUsers(env = process.env) {
     ...env,
     DEMO_USER_EMAIL: email,
     DEMO_USER_PASSWORD: password,
+    DEMO_TEST_CONTROLS: env.DEMO_TEST_CONTROLS || "1",
     CYPRESS_USER_EMAIL: email,
     CYPRESS_USER_PASSWORD: password,
   };
