@@ -1,10 +1,16 @@
 {
-  "author": "Orkhan Baghirov",
+  "name": "cypress-token-seeding",
+  "version": "2.0.0",
+  "description": "A Cypress custom command that logs in once over the API, caches the session and seeds the token before the app loads.",
+  "author": "Orhan Said",
   "license": "MIT",
-  "homepage": "https://github.com/Orkhan-B",
+  "homepage": "https://github.com/Orhan-Said/Cypress-Token-seeding#readme",
+  "bugs": {
+    "url": "https://github.com/Orhan-Said/Cypress-Token-seeding/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Orkhan-B/Cypress-Token-seeding.git"
+    "url": "git+https://github.com/Orhan-Said/Cypress-Token-seeding.git"
   },
   "dependencies": {
     "cypress": "^13.3.0",
