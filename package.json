@@ -12,8 +12,16 @@
     "type": "git",
     "url": "git+https://github.com/Orhan-Said/Cypress-Token-seeding.git"
   },
-  "dependencies": {
-    "cypress": "^13.3.0",
-    "typescript": "^5.2.2"
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "cypress": "^16.5.1",
+    "start-server-and-test": "^3.0.13",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "cypress@16.5.1": true
   }
 }
