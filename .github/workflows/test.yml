@@ -41,7 +41,8 @@ jobs:
 
       - run: npm run typecheck
 
-      # Starts the demo app with a generated test account, then runs Cypress.
+      # Builds the web app (vite build), starts the demo app with a generated
+      # test account, then runs Cypress.
       - run: npm test
 
       - name: Keep screenshots from a failed run
